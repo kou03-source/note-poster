@@ -145,7 +145,7 @@ def _print_ng(message: str, show_purchase: bool = True) -> None:
     print(f"[license] {message}", file=sys.stderr)
     if show_purchase:
         label, url = purchase_info()
-        print(f"[license] {label}: {url}", file=sys.stderr)
+        print(f"[license] このツールを使うにはキーの購入が必要です。{label}: {url}", file=sys.stderr)
         print('[license] キーを受け取ったら: npm run activate -- "<KEY>"', file=sys.stderr)
 
 
@@ -184,7 +184,7 @@ def check_license(skill: str) -> None:
     """検証に失敗したらメッセージを出して終了（exit 2）。"""
     path = license_file_path()
     if not path.exists():
-        _print_ng("未アクティベーションです。このツールを使うにはアクティベーションキーが必要です。")
+        _print_ng("未アクティベーションです。アクティベーションキーが見つかりません。")
         sys.exit(2)
     try:
         token = (json.loads(path.read_text(encoding="utf-8")).get("token") or "").strip()
@@ -197,7 +197,7 @@ def check_license(skill: str) -> None:
         sys.exit(2)
     exp = payload.get("exp") or ""
     if exp < date.today().isoformat():
-        _print_ng(f"アクティベーションキーの有効期限が切れています（{exp or '不明'}）。")
+        _print_ng(f"アクティベーションキーの有効期限が切れています（{exp or '不明'}）。更新が必要です。")
         sys.exit(2)
     skills = payload.get("skills") or []
     if skills and skill not in skills:

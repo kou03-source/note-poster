@@ -35,7 +35,7 @@ Claude Code 用のスキル／コマンド集です。テーマを渡すだけ�
       │   ├─ note-draft.md      … /note-draft コマンド本体
       │   └─ nanobanana2.md     … /nanobanana2 コマンド本体
       ├─ license-public.key     … Ed25519 公開鍵（キーの検証に使用）
-      ├─ purchase.json          … 未認証時に案内する購入URL
+      ├─ purchase.json          … 未認証時に案内する購入先（メール連絡先）
       ├─ scripts/
       │   ├─ license.js         … ライセンス検証 / activate コマンド
       │   ├─ login-note.js      … note.com ログイン＆セッション保存
@@ -185,20 +185,20 @@ npm run license     # → 認証済み: <利用者ID>（有効期限 YYYY-MM-DD 
 
 ### 未認証時の案内（購入導線）
 
-キーを持っていない人が実行すると、次のように購入URL付きで停止します（AIエージェントはこの出力をそのままユーザーに伝えます）。
+キーを持っていない人が実行すると、次のように購入先付きで停止します（AIエージェントはこの出力をそのままユーザーに伝えます）。
 
 ```
-未アクティベーションです。このツールを使うにはアクティベーションキーが必要です。
-アクティベーションキーの購入はこちら: https://note.com/xxxx/n/xxxxxxxx
+未アクティベーションです。アクティベーションキーが見つかりません。
+このツールを使うにはキーの購入が必要です。キーの購入はこちら（メールで連絡）: mailto:sibling_tundras01@icloud.com
 キーを受け取ったら: npm run activate -- "<KEY>"
 ```
 
-- 案内に使うURLは `Note投稿くん/purchase.json` で設定します（1か所直せば Node / Python 両方に反映）。
+- 案内に使う連絡先は `Note投稿くん/purchase.json` で設定します（1か所直せば Node / Python 両方に反映）。
 
 ```json
 {
-  "label": "アクティベーションキーの購入はこちら",
-  "url": "https://note.com/<アカウント>/n/<記事ID>"
+  "label": "キーの購入はこちら（メールで連絡）",
+  "url": "mailto:sibling_tundras01@icloud.com"
 }
 ```
 

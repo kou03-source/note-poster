@@ -48,7 +48,7 @@ function withPurchaseHint(message, code) {
   const lines = [message];
   if (['NOT_ACTIVATED', 'EXPIRED', 'BAD_FORMAT', 'BAD_SIGNATURE'].includes(code)) {
     const p = purchaseInfo();
-    lines.push(`${p.label}: ${p.url}`);
+    lines.push(`このツールを使うにはキーの購入が必要です。${p.label}: ${p.url}`);
     lines.push('キーを受け取ったら: npm run activate -- "<KEY>"');
   }
   return lines.join('\n');
@@ -111,13 +111,13 @@ export function loadActivatedToken() {
 export function check(skill) {
   const token = loadActivatedToken();
   if (!token) {
-    return { ok: false, code: 'NOT_ACTIVATED', message: withPurchaseHint('未アクティベーションです。このツールを使うにはアクティベーションキーが必要です。', 'NOT_ACTIVATED') };
+    return { ok: false, code: 'NOT_ACTIVATED', message: withPurchaseHint('未アクティベーションです。アクティベーションキーが見つかりません。', 'NOT_ACTIVATED') };
   }
   const r = verifyToken(token);
   if (!r.ok) return { ...r, message: withPurchaseHint(r.message, r.code) };
   const p = r.payload;
   if (!p.exp || p.exp < today()) {
-    return { ok: false, code: 'EXPIRED', message: withPurchaseHint(`アクティベーションキーの有効期限が切れています（${p.exp || '不明'}）。`, 'EXPIRED') };
+    return { ok: false, code: 'EXPIRED', message: withPurchaseHint(`アクティベーションキーの有効期限が切れています（${p.exp || '不明'}）。更新が必要です。`, 'EXPIRED') };
   }
   if (skill && Array.isArray(p.skills) && p.skills.length && !p.skills.includes(skill)) {
     return { ok: false, code: 'SKILL_NOT_ALLOWED', message: `このキーでは「${skill}」は利用できません（対象: ${p.skills.join(', ')}）。` };
