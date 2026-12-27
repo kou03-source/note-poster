@@ -128,6 +128,27 @@ def public_key_path() -> Path:
     return Path(__file__).resolve().parent.parent.parent.parent / "license-public.key"
 
 
+def purchase_info():
+    """未認証時の購入案内（purchase.json で設定）"""
+    env = os.environ.get("NOTE_POSTER_PURCHASE_INFO")
+    path = Path(env) if env else _find_up("purchase.json", Path(__file__).resolve().parent)
+    try:
+        j = json.loads(Path(path).read_text(encoding="utf-8"))
+        if j.get("url"):
+            return j.get("label") or "アクティベーションキーの購入はこちら", j["url"]
+    except Exception:
+        pass
+    return "アクティベーションキーの購入はこちら", ""
+
+
+def _print_ng(message: str, show_purchase: bool = True) -> None:
+    print(f"[license] {message}", file=sys.stderr)
+    if show_purchase:
+        label, url = purchase_info()
+        print(f"[license] {label}: {url}", file=sys.stderr)
+        print('[license] キーを受け取ったら: npm run activate -- "<KEY>"', file=sys.stderr)
+
+
 def license_file_path() -> Path:
     env = os.environ.get("NOTE_POSTER_LICENSE_FILE")
     if env:
@@ -163,24 +184,24 @@ def check_license(skill: str) -> None:
     """検証に失敗したらメッセージを出して終了（exit 2）。"""
     path = license_file_path()
     if not path.exists():
-        print("[license] 未アクティベーションです。プロジェクトルートで `npm run activate -- <KEY>` を実行してください。", file=sys.stderr)
+        _print_ng("未アクティベーションです。このツールを使うにはアクティベーションキーが必要です。")
         sys.exit(2)
     try:
         token = (json.loads(path.read_text(encoding="utf-8")).get("token") or "").strip()
     except Exception:
-        print("[license] ライセンスファイルを読み込めません。", file=sys.stderr)
+        _print_ng("ライセンスファイルを読み込めません。", show_purchase=False)
         sys.exit(2)
     payload, err = verify_token(token)
     if err:
-        print(f"[license] {err}", file=sys.stderr)
+        _print_ng(err)
         sys.exit(2)
     exp = payload.get("exp") or ""
     if exp < date.today().isoformat():
-        print(f"[license] アクティベーションキーの有効期限が切れています（{exp or '不明'}）。", file=sys.stderr)
+        _print_ng(f"アクティベーションキーの有効期限が切れています（{exp or '不明'}）。")
         sys.exit(2)
     skills = payload.get("skills") or []
     if skills and skill not in skills:
-        print(f"[license] このキーでは「{skill}」は利用できません。", file=sys.stderr)
+        _print_ng(f"このキーでは「{skill}」は利用できません。", show_purchase=False)
         sys.exit(2)
 
 
