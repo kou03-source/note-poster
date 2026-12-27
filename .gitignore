@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+activate.key
+scripts/.claude/temp/
+*.log
+**/.claude/temp/
+__pycache__/
