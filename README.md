@@ -282,6 +282,7 @@ node scripts/publish-hybrid.js \
 | `[license] アクティベーションキーの署名が正しくありません` | キーのコピーミス（途中で欠けた）、または偽造・改ざん |
 | `[license] アクティベーションキーの形式が不正です` | `NK1.` から始まる文字列全体を貼り付ける |
 | `[license] アクティベーションキーの有効期限が切れています` | 新しいキーを発行してもらう |
+| `[session] note.com のログイン情報が見つかりません` | 初回は `npm run login` を実行 |
 | `既存セッションは期限切れ` / ログイン画面に飛ばされる | `npm run login` を再実行 |
 | `GEMINI_API_KEY が設定されていません` | `Note投稿くん/.env` にキーがあるか確認（`generate.py` は親フォルダを最大6階層まで探します） |
 | `google-genai が未インストール` | `python scripts/run.py generate.py ...` 経由で実行する（初回に自動インストール） |

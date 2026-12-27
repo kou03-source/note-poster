@@ -36,6 +36,12 @@ if (!ARTICLE_PATH || !existsSync(ARTICLE_PATH)) {
 const STATE_PATH = process.env.NOTE_POST_MCP_STATE_PATH
   || resolve(process.env.HOME || process.env.USERPROFILE || '.', '.note-state.json');
 
+if (!existsSync(STATE_PATH)) {
+  console.error(`[session] note.com のログイン情報が見つかりません: ${STATE_PATH}`);
+  console.error('[session] 先に `npm run login` を実行して note.com にログインしてください。');
+  process.exit(2);
+}
+
 // --- Parse Markdown ---
 const raw = readFileSync(ARTICLE_PATH, 'utf-8');
 let title = '', tags = [], body = raw;
