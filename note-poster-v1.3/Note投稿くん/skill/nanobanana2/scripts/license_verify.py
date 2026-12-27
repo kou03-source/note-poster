@@ -135,7 +135,10 @@ def purchase_info():
     try:
         j = json.loads(Path(path).read_text(encoding="utf-8"))
         if j.get("url"):
-            return j.get("label") or "アクティベーションキーの購入はこちら", j["url"]
+            # スパム対策で [at] / (at) 表記になっている連絡先を @ に復元して表示する
+            import re as _re
+            url = _re.sub(r"\s*[\[\(]\s*at\s*[\]\)]\s*", "@", str(j["url"]), flags=_re.I).strip()
+            return j.get("label") or "キーの購入はこちら（メールで連絡）", url
     except Exception:
         pass
     return "アクティベーションキーの購入はこちら", ""

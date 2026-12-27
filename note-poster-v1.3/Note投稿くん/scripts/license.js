@@ -39,7 +39,11 @@ export function purchaseInfo() {
   const path = process.env.NOTE_POSTER_PURCHASE_INFO || resolve(__dirname, '..', 'purchase.json');
   try {
     const j = JSON.parse(readFileSync(path, 'utf-8'));
-    if (j && j.url) return { label: j.label || 'アクティベーションキーの購入はこちら', url: j.url };
+    if (j && j.url) {
+      // スパム対策で [at] / (at) 表記になっている連絡先を @ に復元して表示する
+      const url = String(j.url).replace(/\s*[\[\(]\s*at\s*[\]\)]\s*/gi, '@').trim();
+      return { label: j.label || 'キーの購入はこちら（メールで連絡）', url };
+    }
   } catch {}
   return { label: 'アクティベーションキーの購入はこちら', url: '' };
 }

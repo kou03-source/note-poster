@@ -189,16 +189,17 @@ npm run license     # → 認証済み: <利用者ID>（有効期限 YYYY-MM-DD 
 
 ```
 未アクティベーションです。アクティベーションキーが見つかりません。
-このツールを使うにはキーの購入が必要です。キーの購入はこちら（メールで連絡）: mailto:sibling_tundras01@icloud.com
+このツールを使うにはキーの購入が必要です。キーの購入はこちら（メールで連絡）: sibling_tundras01@icloud.com
 キーを受け取ったら: npm run activate -- "<KEY>"
 ```
 
 - 案内に使う連絡先は `Note投稿くん/purchase.json` で設定します（1か所直せば Node / Python 両方に反映）。
+- スパム対策として、ファイル上は `[at]` 表記で保存し、**表示時に `@` へ復元**されます。
 
 ```json
 {
   "label": "キーの購入はこちら（メールで連絡）",
-  "url": "mailto:sibling_tundras01@icloud.com"
+  "url": "sibling_tundras01 [at] icloud.com"
 }
 ```
 
