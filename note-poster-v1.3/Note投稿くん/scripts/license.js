@@ -48,7 +48,8 @@ function loadPublicKey() {
 
 /** トークンを検証して { ok, code, message, payload } を返す */
 export function verifyToken(token) {
-  const t = String(token || '').trim();
+  // コピー時に混入する改行・空白・ゼロ幅文字を無視する
+  const t = String(token || '').replace(/[\s\u200b-\u200d\ufeff]+/g, '');
   const parts = t.split('.');
   if (parts.length !== 3 || parts[0] !== 'NK1') {
     return { ok: false, code: 'BAD_FORMAT', message: 'アクティベーションキーの形式が不正です（NK1.… で始まる必要があります）。' };
@@ -140,7 +141,7 @@ if (isMain()) {
     }
     writeFileSync(
       licenseFilePath(),
-      JSON.stringify({ token: arg.trim(), id: p.id, expiry: p.exp, activatedAt: new Date().toISOString() }, null, 2),
+      JSON.stringify({ token: arg.replace(/[\s\u200b-\u200d\ufeff]+/g, ''), id: p.id, expiry: p.exp, activatedAt: new Date().toISOString() }, null, 2),
       'utf-8'
     );
     console.log(`✓ アクティベーション完了: ${p.id}（有効期限 ${p.exp} / 対象: ${(p.skills || []).join(', ') || 'すべて'}）`);

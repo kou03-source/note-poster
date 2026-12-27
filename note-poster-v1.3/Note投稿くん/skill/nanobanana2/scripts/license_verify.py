@@ -137,7 +137,8 @@ def license_file_path() -> Path:
 
 def verify_token(token: str):
     """戻り値: (payload or None, error_message or None)"""
-    t = (token or "").strip()
+    import re
+    t = re.sub(r"[\s\u200b-\u200d\ufeff]+", "", token or "")
     parts = t.split(".")
     if len(parts) != 3 or parts[0] != "NK1":
         return None, "アクティベーションキーの形式が不正です（NK1.… で始まる必要があります）。"
